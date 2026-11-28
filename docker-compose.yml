@@ -1,0 +1,44 @@
+services:
+  db:
+    image: mariadb:11
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wp
+      MARIADB_PASSWORD: wp
+      MARIADB_ROOT_PASSWORD: lab
+    volumes:
+      - db:/var/lib/mysql
+
+  wordpress:
+    image: wordpress:6.7-php8.2-apache
+    restart: unless-stopped
+    depends_on:
+      - db
+    ports:
+      - "8080:80"
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_USER: wp
+      WORDPRESS_DB_PASSWORD: wp
+      WORDPRESS_DB_NAME: wordpress
+    volumes:
+      - wp:/var/www/html
+      - ./plugins/vuln-meta-demo:/var/www/html/wp-content/plugins/vuln-meta-demo
+
+  # one-shot: waits for WordPress, installs it, seeds the lab, then exits.
+  provision:
+    image: wordpress:cli-php8.2
+    depends_on:
+      - db
+      - wordpress
+    user: "0:0"
+    volumes:
+      - wp:/var/www/html
+      - ./plugins/vuln-meta-demo:/var/www/html/wp-content/plugins/vuln-meta-demo
+      - ./setup/provision.sh:/provision.sh:ro
+    entrypoint: ["sh", "/provision.sh"]
+
+volumes:
+  db: {}
+  wp: {}

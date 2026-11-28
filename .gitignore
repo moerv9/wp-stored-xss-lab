@@ -1,0 +1,3 @@
+# never commit runtime artefacts or secrets
+.env
+*.log
