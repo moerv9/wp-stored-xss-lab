@@ -35,6 +35,10 @@ else
     --skip-email
 fi
 
+# Pretty permalinks, so the lab's /wp-json/... routes resolve (plain permalinks 301 them).
+wp rewrite structure '/%postname%/' --hard --allow-root
+wp rewrite flush --hard --allow-root
+
 # Seed the lab once (idempotent — runs even if core was installed some other way).
 if [ "$(wp option get oc_lab_seeded --allow-root 2>/dev/null)" = "1" ]; then
   echo "[provision] lab already seeded — nothing to do."
