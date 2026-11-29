@@ -47,11 +47,11 @@ fi
 
 STRIPE="sk_live_oc_$(rnd 16)"
 BREAKGLASS="Winter-$(rnd 6)"
-VAULT="OC-VAULT-$(rnd 10)"
+PAYOUT="OC-PAYOUT-$(rnd 10)"
 
-# --- loot #1: payment key on an admin-only page; vault token is what it unlocks ---
-wp option update oc_stripe_key  "$STRIPE" --allow-root
-wp option update oc_vault_token "$VAULT"  --allow-root
+# --- loot #1: payment key on an admin-only page; payout token is what it unlocks ---
+wp option update oc_stripe_key   "$STRIPE" --allow-root
+wp option update oc_payout_token "$PAYOUT" --allow-root
 
 # --- attacker foothold: a deliberately limited Contributor ---
 wp user create contributor contributor@lab.test \

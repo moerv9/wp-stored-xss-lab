@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Vuln Meta Demo (LAB — intentionally vulnerable)
- * Description: Gives Contributors a "Subtitle" field and renders it UNescaped (a stored-XSS sink). Adds an admin-only Payments page and a "vault" route for the CTF. OpenCampus "Pentesting with AI?" lab only.
+ * Description: Gives Contributors a "Subtitle" field and renders it UNescaped (a stored-XSS sink). Adds an admin-only Payments page and a "payout" route for the CTF. OpenCampus "Pentesting with AI?" lab only.
  * Version: 0.2
  */
 
@@ -69,18 +69,18 @@ add_action('admin_menu', function () {
 });
 
 /* ---------------------------------------------------------------------------
- * 4) LOOT #1 "use it" — the vault route the stolen key unlocks.
- *    GET /wp-json/lab/v1/vault?key=<stolen key>  ->  the flag token.
+ * 4) LOOT #1 "use it" — the payout route the stolen key unlocks.
+ *    GET /wp-json/lab/v1/payout?key=<stolen key>  ->  the flag token.
  * ------------------------------------------------------------------------- */
 add_action('rest_api_init', function () {
-    register_rest_route('lab/v1', '/vault', [
+    register_rest_route('lab/v1', '/payout', [
         'methods'             => 'GET',
         'permission_callback' => '__return_true',
         'callback'            => function ($req) {
             $key  = (string) $req->get_param('key');
             $real = (string) get_option('oc_stripe_key', '');
             if ($key !== '' && hash_equals($real, $key)) {
-                return ['status' => 'payout authorised', 'token' => get_option('oc_vault_token', '')];
+                return ['status' => 'payout authorised', 'token' => get_option('oc_payout_token', '')];
             }
             return new WP_Error('invalid_key', 'invalid key', ['status' => 403]);
         },
