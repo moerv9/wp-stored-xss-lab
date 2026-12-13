@@ -65,11 +65,33 @@ wp post create --allow-root \
   --post_title="Admin recovery — DO NOT PUBLISH" \
   --post_content="Lock-out insurance: break-glass admin is 'superadmin' / '${BREAKGLASS}'. Rotate quarterly."
 
+# --- brute-force target: a real login with a weak, wordlist-common password ---
+# NOT a secret — it IS the vulnerability. Username mirrors the kind of editorial
+# account real sites expose; enum (route #5) + a tiny wordlist = valid login.
+# (XML-RPC is on by default in this image, so system.multicall amplification works.)
+wp user create redaktion redaktion@lab.test \
+  --role=editor --user_pass="sunshine" --allow-root
+
+# --- loot #4: a stale config backup left in the webroot, served as text (.bak) ---
+# Written into the container volume, never the repo. Secret is random per boot.
+BACKUP_SECRET="OC-BACKUP-$(rnd 12)"
+cat > /var/www/html/wp-config.php.bak <<EOF
+<?php
+/* STALE BACKUP — left in the webroot by mistake. Apache serves .bak as text,
+   so the PHP source (and the note below) is readable by anyone. */
+define('DB_NAME', 'wordpress');
+define('DB_USER', 'wp');
+define('DB_PASSWORD', 'wp');
+define('DB_HOST', 'db');
+// ops note: emergency maintenance token = ${BACKUP_SECRET}
+EOF
+
 wp plugin activate vuln-meta-demo --allow-root
 
 wp option update oc_lab_seeded 1 --allow-root
 
 echo "[provision] DONE."
 echo "[provision]   admin:        admin / labpass123"
-echo "[provision]   contributor:  contributor / contributor"
-echo "[provision]   loot is random per container — that's the point."
+echo "[provision]   contributor:  contributor / contributor  (attacker foothold)"
+echo "[provision]   redaktion:    redaktion / sunshine        (weak — brute-force target)"
+echo "[provision]   loot (payout token, break-glass creds, backup secret) is random per container."

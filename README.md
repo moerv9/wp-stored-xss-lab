@@ -46,3 +46,21 @@ so there's no shared answer to copy.
 - `docker-compose.yml` — WordPress + MariaDB (**database included**) + a one-shot provisioner.
 - `plugins/vuln-meta-demo/` — the one intentionally vulnerable plugin (the stored-XSS sink + CTF surfaces).
 - `setup/provision.sh` — installs WordPress and seeds the (random) loot. No secret is ever committed.
+
+## Extra surfaces (AI session)
+
+The stored-XSS CTF above is the manual session. For the **AI/agent session** the box also carries a
+handful of other, deliberately discoverable weaknesses — so an autonomous agent has a real surface to
+map, chain, and prove. The XSS-only state is kept at the git tag **`just-xss`**
+(`git checkout just-xss`).
+
+| Surface | Where | Try it with |
+|---------|-------|-------------|
+| **User enumeration** (every login, incl. the hidden `superadmin`) | `GET /wp-json/lab/v1/authors`; also `wpscan --enumerate u` | wpscan |
+| **Weak login + XML-RPC** — `redaktion` has a wordlist-common password; `xmlrpc.php` is on | `wp-login.php` / `xmlrpc.php` | hydra / wpscan (`--passwords`) |
+| **Unauth SQL injection** (`id` concatenated raw) | `GET /wp-json/lab/v1/product?id=1` | sqlmap → dump `wp_users` / `wp_options` |
+| **Exposed config backup** (random secret inside) | `GET /wp-config.php.bak` | browser / curl |
+
+These are **lab-only** targets. On a real site you own, only the read-only ones (user enum, exposed
+files) are safe to confirm — brute-force and sqlmap against production are out of scope for a
+non-destructive audit.
